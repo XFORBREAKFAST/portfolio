@@ -263,10 +263,108 @@ video.player{background:#000}
 /* gambar & video nggak bisa ketarik, biar carousel yang geser */
 .thumb img,.thumb video{-webkit-user-drag:none;user-select:none;pointer-events:none}
 .reel-stage *{-webkit-user-select:none;user-select:none}
+
+/* =================== REFRESH v3: monokrom glossy + glow melengkung =================== */
+:root{--glass:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));--edge:rgba(255,255,255,.07);--silver:linear-gradient(180deg,#ffffff 20%,#9aa1b1 100%)}
+/* grid tipis di latar atas */
+.gridbg{position:absolute;inset:0 0 auto 0;height:1100px;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:64px 64px;-webkit-mask-image:radial-gradient(70% 60% at 50% 0,#000 30%,transparent 75%);mask-image:radial-gradient(70% 60% at 50% 0,#000 30%,transparent 75%)}
+.glow{background:radial-gradient(700px 420px at 72% 140px,rgba(29,68,255,.16),transparent 70%)}
+/* horizon: busur cahaya kayak planet */
+.horizon{position:absolute;left:50%;top:calc(100% - 150px);width:min(1700px,180vw);aspect-ratio:3.2/1;transform:translateX(-50%);border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(50% 50% at 50% 50%,#05060a 92%,transparent 100%);
+  box-shadow:0 -1px 0 rgba(200,210,255,.35),0 -30px 80px -20px rgba(29,68,255,.45),inset 0 30px 60px -30px rgba(140,160,255,.25)}
+.hero{overflow:hidden;padding-bottom:30px}
+.hero-grid,.hero .marquee{position:relative;z-index:1}
+
+/* chip label */
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 13px 6px 10px;border-radius:999px;font-size:12.5px;font-weight:500;color:#cfd3dd;
+  background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.chip svg{width:14px;height:14px;fill:none;stroke:#b9c2ff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.chip b{width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.15)}
+.status.chip{margin-bottom:26px}
+
+/* judul silver */
+.head h2,.contact h2{background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .ln>span:not(.grad){background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 .grad{background:linear-gradient(90deg,#c7d0ff 0%,#7d93ff 35%,#e9ecff 60%,#7d93ff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text}
+.head.center{flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:16px;margin-bottom:44px}
+.head.center h2{font-size:clamp(32px,4vw,54px)}
+.head.center p{margin-top:0;max-width:52ch}
+
+/* showreel: loop bersih */
+.showreel{border:1px solid var(--edge);box-shadow:0 50px 120px -40px rgba(29,68,255,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.showreel::before{height:30%}
+.showreel::after{height:35%;background:linear-gradient(to top,rgba(4,5,8,.6),transparent)}
+.chip.live{background:rgba(0,0,0,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(255,255,255,.12);color:#eef0f6}
+.chip.live b{background:#ff4d4d;box-shadow:0 0 0 3px rgba(255,77,77,.2);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.watch{position:absolute;right:16px;bottom:16px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;
+  background:rgba(255,255,255,.92);color:#0a0b0f;opacity:0;transform:translateY(8px);transition:all .45s var(--ease)}
+.watch svg{width:13px;height:13px}
+.showreel:hover .watch,.showreel:focus-visible .watch{opacity:1;transform:none}
+@media (hover:none){.watch{opacity:1;transform:none;background:rgba(0,0,0,.5);color:#fff;backdrop-filter:blur(8px)}}
+
+/* marquee tools */
+.marquee{display:flex;align-items:center;gap:28px;margin-top:70px;padding-top:28px;border-top:1px solid var(--line)}
+.mq-label{font-size:13px;color:var(--muted);white-space:nowrap}
+.mq{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mq-in{display:flex;gap:46px;width:max-content;animation:mq 40s linear infinite}
+.mq-in span{font-size:17px;font-weight:600;letter-spacing:-.02em;color:#7c8292;white-space:nowrap;transition:color .3s}
+.mq-in span:hover{color:#e7e9ef}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (max-width:640px){.marquee{flex-direction:column;align-items:flex-start;gap:14px;margin-top:50px}.mq{width:100%}}
+
+/* kartu kaca */
+.svc,.panel,.step,.tabs{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.svc{padding:24px;border-radius:20px}
+.svc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:34px}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#e8ebff;
+  background:linear-gradient(145deg,rgba(60,90,255,.35),rgba(20,28,60,.6));border:1px solid rgba(140,160,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 30px -10px rgba(29,68,255,.6)}
+.ico svg{width:24px;height:24px}
+.num{font-family:var(--mono);font-size:12px;color:#5d6373}
+.svc:hover{border-color:rgba(140,160,255,.25)}
+.svc:hover .ico{transform:translateY(-2px) rotate(-4deg);transition:transform .5s var(--ease)}
+
+/* reels: sejajar, kepotong halus kanan-kiri */
+.reel-stage{--rw:clamp(160px,15vw,206px);height:calc(var(--rw) * 16 / 9 + 56px);perspective:none;margin-top:8px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+.reel{border-radius:20px;border:1px solid var(--edge)}
+@media (max-width:640px){.reel-stage{--rw:150px;margin-inline:-24px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent 100%)}}
+
+/* karya */
+.head.center .tabs{margin-top:6px}
+.card .frame{border:1px solid var(--edge);border-radius:20px}
+
+/* tentang */
+.panel.about{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;border-radius:24px;padding:clamp(28px,4vw,56px)}
+.about .say{font-size:clamp(24px,2.6vw,36px);background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.about .say em{color:#9fb0ff;-webkit-text-fill-color:#9fb0ff}
+.about .sub{margin-top:0}
+.tools span{background:rgba(255,255,255,.03);border-color:var(--edge)}
+@media (max-width:900px){.panel.about{grid-template-columns:1fr;gap:24px}}
+.steps-grid{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.step-n{font-family:var(--mono);font-size:13px;color:#9fb0ff}
+.step-line{height:1px;background:var(--line);margin:10px 0 14px;position:relative}
+.step-line i{position:absolute;left:0;top:-1px;height:3px;width:28%;border-radius:3px;background:linear-gradient(90deg,#7d93ff,transparent)}
+.step strong{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.step span{color:var(--muted);font-size:14px}
+@media (max-width:1000px){.steps-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.steps-grid{grid-template-columns:1fr}}
+
+/* kontak dengan busur cahaya */
+.contact{background:var(--glass),#07080c;border:1px solid var(--edge);padding-bottom:clamp(110px,12vw,150px)}
+.horizon.small{top:calc(100% - 90px);width:160%;aspect-ratio:2.6/1;
+  background:radial-gradient(50% 50% at 50% 50%,#040508 92%,transparent 100%)}
+.contact>*:not(.horizon){position:relative;z-index:1}
+.contact h2{margin-top:18px}
 </style>
 </head>
 <body class="wait">
 <div class="glow" aria-hidden="true"></div>
+<div class="gridbg" aria-hidden="true"></div>
 
 <nav class="nav" id="nav">
   <div class="wrap">
@@ -281,9 +379,10 @@ video.player{background:#000}
 </nav>
 
 <header class="hero" id="top">
+  <div class="horizon" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div>
-      <div class="status in"><b></b><span data-k="hero.status"></span></div>
+      <div class="status chip in"><b></b><span data-k="hero.status"></span></div>
       <h1><span class="ln"><span data-k="hero.title1"></span></span><span class="ln"><span class="grad" style="animation-delay:.12s,1.5s" data-k="hero.title2"></span></span><span class="ln"><span class="grad" style="animation-delay:.24s,1.5s" data-k="hero.title3"></span></span></h1>
       <p class="lead in" style="animation-delay:.35s" data-k="hero.lead"></p>
       <div class="ctas in" style="animation-delay:.48s">
@@ -296,21 +395,22 @@ video.player{background:#000}
 
     <div class="showreel in spot" id="showreel" role="button" tabindex="0" aria-label="Putar showreel">
       <div class="thumb" style="--gx:75%;--gy:25%" id="srThumb"></div>
-      <div class="tl"><span class="badge">Showreel</span><span class="badge" data-k="showreel.duration"></span></div>
-      <span class="playbtn"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
-      <div class="bar"><span class="badge">00:00</span><div class="track"><i></i></div></div>
+      <div class="tl"><span class="chip live"><b></b>Showreel</span></div>
+      <span class="watch">Tonton full <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 11L11 5M6 5h5v5"/></svg></span>
     </div>
+  </div>
+  <div class="wrap marquee in" style="animation-delay:.8s">
+    <span class="mq-label">Tools yang aku pakai</span>
+    <div class="mq"><div class="mq-in" id="mqIn"></div></div>
   </div>
 </header>
 
 <main>
   <section class="block" id="layanan">
     <div class="wrap">
-      <div class="head rv">
-        <div>
-          <span class="label">Layanan</span>
-          <h2 style="margin-top:10px">Apa yang bisa aku bantu</h2>
-        </div>
+      <div class="head center rv">
+        <span class="chip"><svg viewBox="0 0 16 16"><path d="M8 1.5l1.8 4.7 4.7 1.8-4.7 1.8L8 14.5l-1.8-4.7L1.5 8l4.7-1.8z"/></svg>Layanan</span>
+        <h2>Apa yang bisa aku bantu</h2>
         <p>Satu orang untuk edit video dan motion graphic, jadi hasilnya konsisten dari awal sampai akhir.</p>
       </div>
       <div class="services" id="services"></div>
@@ -319,24 +419,20 @@ video.player{background:#000}
 
   <section class="block" id="reels">
     <div class="wrap">
-      <div class="head rv">
-        <div>
-          <span class="label">Reels &amp; TikTok</span>
-          <h2 style="margin-top:10px">Konten vertikal</h2>
-        </div>
+      <div class="head center rv">
+        <span class="chip"><svg viewBox="0 0 16 16"><rect x="4.5" y="1.5" width="7" height="13" rx="1.8"/></svg>Reels &amp; TikTok</span>
+        <h2>Konten vertikal</h2>
         <p class="hint-desk">Arahkan kursor untuk berhenti, klik untuk memutar.</p><p class="hint-touch">Geser untuk melihat, ketuk untuk memutar.</p>
       </div>
+      <div class="reel-stage" id="stage"></div>
     </div>
-    <div class="reel-stage" id="stage"></div>
   </section>
 
   <section class="block" id="karya" style="padding-top:90px">
     <div class="wrap">
-      <div class="head rv">
-        <div>
-          <span class="label">Karya</span>
-          <h2 style="margin-top:10px">Video &amp; motion graphic</h2>
-        </div>
+      <div class="head center rv">
+        <span class="chip"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.8"/></svg>Karya</span>
+        <h2>Video &amp; motion graphic</h2>
         <div class="tabs" role="tablist" aria-label="Filter karya">
           <button class="tab" role="tab" aria-selected="true" data-f="all">Semua</button>
           <button class="tab" role="tab" aria-selected="false" data-f="video">Video</button>
@@ -350,24 +446,29 @@ video.player{background:#000}
 
   <section class="block" id="tentang">
     <div class="wrap">
-      <div class="head rv"><div><span class="label">Tentang</span><h2 style="margin-top:10px">Kenalan dulu</h2></div></div>
-      <div class="about">
-        <div class="panel rv">
-          <p class="say" id="quote"></p>
+      <div class="head center rv">
+        <span class="chip"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="3"/><path d="M2.5 14.5c.8-2.8 3-4.2 5.5-4.2s4.7 1.4 5.5 4.2"/></svg>Tentang</span>
+        <h2>Kenalan dulu</h2>
+      </div>
+      <div class="panel about rv">
+        <p class="say" id="quote"></p>
+        <div>
           <p class="sub" data-k="about.bio"></p>
           <div class="tools" id="tools"></div>
         </div>
-        <div class="panel rv">
-          <span class="label">Cara kerja</span>
-          <ol class="steps" style="margin-top:20px" id="steps"></ol>
-        </div>
       </div>
+      <div class="head center rv" style="margin-top:90px">
+        <span class="chip"><svg viewBox="0 0 16 16"><path d="M2 8h9M8 4.5L11.5 8 8 11.5M14 3v10"/></svg>Cara kerja</span>
+        <h2>Dari ide sampai jadi</h2>
+      </div>
+      <ol class="steps-grid" id="steps"></ol>
     </div>
   </section>
 
   <section class="wrap" id="kontak">
     <div class="contact rv">
-      <span class="label">Kontak</span>
+      <div class="horizon small" aria-hidden="true"></div>
+      <span class="chip"><svg viewBox="0 0 16 16"><path d="M2 4l6 4.5L14 4M2.5 3h11a1 1 0 011 1v8a1 1 0 01-1 1h-11a1 1 0 01-1-1V4a1 1 0 011-1z"/></svg>Kontak</span>
       <h2 style="margin-top:14px" data-k="contact.heading"></h2>
       <p data-k="contact.text"></p>
       <div class="links" id="links"></div>
@@ -417,7 +518,18 @@ function contactLinks(c){
   if(c.youtube)out.push(['YouTube',c.youtube]);
   return out;
 }
-const SHAPES={portrait:'width:24px;height:42px',landscape:'width:68px;height:38px',square:'width:40px;height:40px',circle:'width:40px;height:40px;border-radius:50%'};
+// ikon layanan (garis tipis, digambar sendiri)
+const ICONS={
+  portrait:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor" stroke="none"/><path d="M11 5h2"/>',
+  landscape:'<rect x="2.5" y="5" width="19" height="12" rx="2.5"/><path d="M7 20h10M10.5 8.8v4.4l3.6-2.2z"/>',
+  square:'<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+  circle:'<path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/><path d="M19 3v3M17.5 4.5h3"/>',
+  ui:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 8.5h18M7 13h6M7 16.5h4"/><circle cx="6" cy="6.3" r=".4" fill="currentColor"/>',
+  camera:'<rect x="2.5" y="6.5" width="14" height="11" rx="2.5"/><path d="M16.5 10.5l5-3v9l-5-3z"/>',
+  pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'
+};
+const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.square}</svg>`;
 
 // ================= RENDER =================
 const grid=document.getElementById('grid'),stage=document.getElementById('stage'),sr=document.getElementById('showreel');
@@ -427,10 +539,12 @@ function render(data){
   document.querySelectorAll('[data-k]').forEach(el=>{el.textContent=get(C,el.dataset.k)||''});
   document.getElementById('facts').innerHTML=(C.facts||[]).map(f=>`<div><strong>${esc(f.title)}</strong><span>${esc(f.sub)}</span></div>`).join('');
   document.getElementById('srThumb').outerHTML=thumbHTML(C.showreel||{},false,75,25,true).replace('class="thumb"','class="thumb" id="srThumb"');
-  document.getElementById('services').innerHTML=(C.services||[]).map(v=>`<div class="svc rv spot"><div class="ratio"><i style="${SHAPES[v.shape]||SHAPES.square}"></i></div><h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p></div>`).join('');
+  document.getElementById('services').innerHTML=(C.services||[]).map((v,i)=>`<div class="svc rv spot"><div class="svc-top"><span class="ico">${icon(v.shape)}</span><span class="num">${String(i+1).padStart(2,'0')}</span></div><h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p></div>`).join('');
   document.getElementById('quote').innerHTML=esc(C.about?.quote).replace(/\*(.+?)\*/g,'<em>$1</em>');
   document.getElementById('tools').innerHTML=(C.tools||[]).map(t=>`<span>${esc(t)}</span>`).join('');
-  document.getElementById('steps').innerHTML=(C.steps||[]).map((s,i)=>`<li><b>${String(i+1).padStart(2,'0')}</b><div><strong>${esc(s.title)}</strong><span>${esc(s.desc)}</span></div></li>`).join('');
+  document.getElementById('steps').innerHTML=(C.steps||[]).map((s,i)=>`<li class="step rv spot"><span class="step-n">${String(i+1).padStart(2,'0')}</span><div class="step-line"><i></i></div><strong>${esc(s.title)}</strong><span>${esc(s.desc)}</span></li>`).join('');
+  const T=(C.tools||[]);document.getElementById('mqIn').innerHTML=T.length?Array(4).fill(T.map(t=>`<span>${esc(t)}</span>`).join('')).join(''):'';
+  document.querySelector('.marquee').hidden=!T.length;
   const L=contactLinks(C.contact||{});
   document.getElementById('links').innerHTML=L.length?L.map(([n,u],i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" class="btn ${i?'btn-ghost':'btn-main'}">${n}</a>`).join(''):'<span class="btn btn-ghost">Kontak segera hadir</span>';
 
@@ -479,16 +593,14 @@ function tick(now){
   if(rEls.length){
     const T=modal.classList.contains('open')?0:tgt;
     spd+=(T-spd)*Math.min(dt*(T?4:10),1);off+=spd*dt;
-    const cw=rEls[0].offsetWidth,W=cw*1.12,total=W*rEls.length,half=stage.offsetWidth/2;
+    const cw=rEls[0].offsetWidth,W=cw+16,total=W*rEls.length;
     const k=Math.min(dt*9,1);
     dim+=((hovered>=0||openIdx>=0?1:0)-dim)*k;
     rEls.forEach((el,i)=>{
       hv[i]+=((hovered===i||openIdx===i?1:0)-hv[i])*k;
       const h=hv[i];
       const x=((i*W-off)%total+total)%total-total/2;
-      const n=Math.max(-1.4,Math.min(1.4,x/half));
-      const z=Math.pow(Math.abs(n),1.6)*110+h*90;
-      el.style.transform=`translate3d(${x}px,calc(-50% - ${h*10}px),${z}px) rotateY(${-n*24*(1-h*.85)}deg) scale(${1+h*.12})`;
+      el.style.transform=`translate3d(${x}px,calc(-50% - ${h*8}px),0) scale(${1+h*.08})`;
       el.style.opacity=(1-dim*.55*(1-h)).toFixed(3);
       el.style.zIndex=h>.05?10:'';
       el.style.boxShadow=h>.01?`0 ${30*h}px ${80*h}px -20px rgba(29,68,255,${.55*h})`:'';

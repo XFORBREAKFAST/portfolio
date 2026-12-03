@@ -190,7 +190,7 @@ function setP(o,p,v){const ks=p.split('.');let a=o;ks.slice(0,-1).forEach((k,i)=
 
 // ===== Skema form =====
 const CAT_OPTS=Object.entries(CATS);
-const SHAPE_OPTS=[['portrait','Vertikal (9:16)'],['landscape','Landscape (16:9)'],['square','Kotak (1:1)'],['circle','Lingkaran']];
+const SHAPE_OPTS=[['portrait','HP / Reels'],['landscape','Layar / Video'],['square','Grafik / Infografis'],['circle','Bintang / Logo'],['ui','Jendela / UI'],['camera','Kamera'],['pen','Pena / Desain'],['music','Musik / Audio']];
 const SECTIONS=[
   {id:'works',name:'Karya',desc:'Video landscape dan motion graphic di grid karya. Upload video (paling bersih) atau tempel link YouTube/Drive.',blocks:[
     {t:'list',k:'works',label:'karya',preview:'land',item:[
@@ -220,7 +220,7 @@ const SECTIONS=[
     {t:'list',k:'facts',label:'info',title:'Info singkat di bawah tombol',item:[[{k:'title',l:'Judul'},{k:'sub',l:'Keterangan'}]],blank:{title:'',sub:''},max:4}]},
   {id:'services',name:'Layanan',desc:'Kartu "Apa yang bisa aku bantu".',blocks:[
     {t:'list',k:'services',label:'layanan',item:[
-      [{k:'title',l:'Nama layanan'},{k:'shape',l:'Ikon bentuk',t:'select',opts:SHAPE_OPTS}],
+      [{k:'title',l:'Nama layanan'},{k:'shape',l:'Ikon',t:'select',opts:SHAPE_OPTS}],
       {k:'desc',l:'Keterangan',t:'area'}
     ],blank:{title:'Layanan baru',desc:'',shape:'square'},max:8}]},
   {id:'about',name:'Tentang',desc:'Bio, software, dan cara kerja.',blocks:[
