@@ -123,11 +123,13 @@ window.parseMedia = function (url, wm) {
       thumbs: [t("so_1,w_1280,q_auto", "jpg")],
       thumbsPortrait: [t("so_1,w_720,q_auto", "jpg")],
       preview: t("w_960,q_auto:eco,du_12,ac_none" + L, "mp4"),
+      previewHD: t("w_1920,q_auto:good,ac_none" + L, "mp4"),
+      thumbHD: t("so_1,w_1920,q_auto:good", "jpg"),
       previewPortrait: t("w_400,q_auto:eco,du_8,ac_none" + L, "mp4"),
       embed: t("q_auto" + L, "mp4"),
       wmFrame: t("so_1,w_960,q_auto" + L, "jpg")
     };
   }
-  if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) return { type: "file", thumbs: [], thumbsPortrait: [], preview: url, previewPortrait: url, embed: url };
+  if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) return { type: "file", thumbs: [], thumbsPortrait: [], preview: url, previewPortrait: url, previewHD: url, embed: url };
   return { type: "link", thumbs: [], thumbsPortrait: [], embed: url };
 };

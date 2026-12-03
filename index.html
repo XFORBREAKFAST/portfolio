@@ -473,6 +473,27 @@ body.loaded .ch{transform:none}
 /* kontak: busur naik saat scroll */
 .horizon.small{transform:translate(-50%,var(--hy,40%))}
 .mag{will-change:transform}
+
+/* ===== perbaikan v5 ===== */
+.loader{display:none}
+/* 1. kursor lebih kecil & nge-blend */
+.cur-ring.big{width:58px;height:58px;margin:-29px 0 0 -29px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cur-ring span{font-size:10.5px;font-weight:500;letter-spacing:.02em;color:#f1f3f8}
+.cur-ring.link{width:46px;height:46px;margin:-23px 0 0 -23px}
+/* 2. caption showreel */
+.sr-word{display:none}
+.sr-cap{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);display:flex;align-items:center;gap:14px;font-size:13px;color:#8a90a0;white-space:nowrap;z-index:3;pointer-events:none}
+.sr-cap span:first-child{color:#e6e8ef;font-weight:500}
+.sr-cap i{width:40px;height:1px;background:linear-gradient(90deg,#7d93ff,transparent)}
+/* 3. busur nggak kepotong: memudar di bawah */
+.horizon{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 18%,transparent 46%);mask-image:linear-gradient(to bottom,#000 0%,#000 18%,transparent 46%)}
+.horizon.small{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 14%,transparent 40%);mask-image:linear-gradient(to bottom,#000 0%,#000 14%,transparent 40%)}
+/* 4-5. showreel tajam & nggak kepotong */
+.sr-section .showreel{will-change:transform}
+.sr-section .showreel .thumb video.pv,.sr-section .showreel .thumb img{object-fit:cover}
+/* 6. band baris kedua: solid redup, bukan outline */
+.band-row.outline{color:#262b38;-webkit-text-stroke:0}
+.band-row.outline span i{background:#2c3550;border:0}
 </style>
 </head>
 <body class="wait">
@@ -491,11 +512,6 @@ body.loaded .ch{transform:none}
   </div>
 </nav>
 
-<div class="loader" id="loader" aria-hidden="true">
-  <div class="ld-top"><span>Dzaky Arif</span><span>Portofolio ©<span id="ldYr">2026</span></span></div>
-  <div class="ld-count"><span id="ldCount">0</span></div>
-  <div class="ld-bar"><i id="ldBar"></i></div>
-</div>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="cur-dot" id="curDot" aria-hidden="true"></div>
 <div class="cur-ring" id="curRing" aria-hidden="true"><span id="curLabel"></span></div>
@@ -519,13 +535,13 @@ body.loaded .ch{transform:none}
 
 <section class="sr-section" id="showreel-sec">
   <div class="sr-sticky">
-    <span class="sr-word l" id="srWL">SHOW</span>
+    
     <div class="showreel spot" id="showreel" role="button" tabindex="0" aria-label="Putar showreel" data-cursor="Tonton">
       <div class="thumb" style="--gx:75%;--gy:25%" id="srThumb"></div>
       <div class="tl"><span class="chip live"><b></b>Showreel</span></div>
       <span class="watch">Tonton full <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 11L11 5M6 5h5v5"/></svg></span>
     </div>
-    <span class="sr-word r" id="srWR">REEL</span>
+    <div class="sr-cap" id="srCap"><span>Showreel</span><i></i><span>Kumpulan karya terbaik</span></div>
   </div>
 </section>
 
@@ -634,10 +650,10 @@ let cache=null;try{cache=JSON.parse(localStorage.getItem('dz_content')||'null')}
 // thumbnail: gambar dari link video, kalau nggak ada pakai placeholder gradient
 function thumbHTML(item,portrait,gx,gy,live){
   const m=parseMedia(item.url);
-  let list=item.thumb?[item.thumb]:(m?(portrait?m.thumbsPortrait:m.thumbs):[]);
+  let list=item.thumb?[item.thumb]:(m?(portrait?m.thumbsPortrait:(live==='hd'&&m.thumbHD?[m.thumbHD,...m.thumbs]:m.thumbs)):[]);
   const word=esc((item.title||'').split(' ').slice(0,portrait?1:2).join(' '));
   const img=list.length?`<img alt="" draggable="false" loading="lazy" decoding="async" src="${esc(list[0])}" data-alt="${esc(list.slice(1).join('|'))}" onload="thumbOk(this)" onerror="thumbNext(this)">`:'';
-  const src=live&&m&&(portrait?m.previewPortrait:m.preview);
+  const src=live&&m&&(portrait?m.previewPortrait:(live==='hd'?(m.previewHD||m.preview):m.preview));
   const vid=src?`<video class="pv" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback data-src="${esc(src)}" data-full="${esc(m.embed)}" data-plain="${esc(m.plain||m.embed)}" aria-hidden="true" tabindex="-1"></video>`:'';
   return `<div class="thumb" style="--gx:${gx}%;--gy:${gy}%">${img?'':`<div class="word">${word}</div>`}${img}${vid}</div>`;
 }
@@ -676,7 +692,7 @@ function render(data){
   C=data;window.WM=C.watermark||null;
   document.querySelectorAll('[data-k]').forEach(el=>{el.textContent=get(C,el.dataset.k)||''});
   document.getElementById('facts').innerHTML=(C.facts||[]).map(f=>`<div><strong>${esc(f.title)}</strong><span>${esc(f.sub)}</span></div>`).join('');
-  document.getElementById('srThumb').outerHTML=thumbHTML(C.showreel||{},false,75,25,true).replace('class="thumb"','class="thumb" id="srThumb"');
+  document.getElementById('srThumb').outerHTML=thumbHTML(C.showreel||{},false,75,25,'hd').replace('class="thumb"','class="thumb" id="srThumb"');
   document.getElementById('services').innerHTML=(C.services||[]).map((v,i)=>`<div class="svc rv spot"><div class="svc-top"><span class="ico">${icon(v.shape)}</span><span class="num">${String(i+1).padStart(2,'0')}</span></div><h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p></div>`).join('');
   document.getElementById('quote').innerHTML=esc(C.about?.quote).replace(/\*(.+?)\*/g,'<em>$1</em>');
   document.getElementById('tools').innerHTML=(C.tools||[]).map(t=>`<span>${esc(t)}</span>`).join('');

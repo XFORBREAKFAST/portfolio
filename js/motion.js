@@ -49,30 +49,11 @@
     bindTilt();
   }
 
-  // ---------- preloader ----------
-  const seen = (() => { try { return sessionStorage.getItem('dz_seen'); } catch (e) { return null; } })();
-  const DUR = seen ? 550 : 1500;
-  const t0 = performance.now();
-  let loaderDone = false;
-  const cnt = $('#ldCount'), bar = $('#ldBar');
-  const ly = $('#ldYr'); if (ly) ly.textContent = new Date().getFullYear();
-  (function loop(now) {
-    const ready = !body.classList.contains('wait');
-    let p = clamp((now - t0) / DUR, 0, 1);
-    if (!ready) p = Math.min(p, .9);
-    const v = Math.round(ease(p) * 100);
-    if (cnt) cnt.textContent = v;
-    if (bar) bar.style.transform = `scaleX(${ease(p)})`;
-    if (p >= 1 && ready) {
-      if (!loaderDone) {
-        loaderDone = true;
-        try { sessionStorage.setItem('dz_seen', 1); } catch (e) {}
-        setTimeout(() => body.classList.add('loaded'), 150);
-      }
-      return;
-    }
-    requestAnimationFrame(loop);
-  })(t0);
+  // ---------- transisi masuk (tanpa loading) ----------
+  (function enter() {
+    if (body.classList.contains('wait')) return requestAnimationFrame(enter);
+    requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add('loaded')));
+  })();
 
   // ---------- scroll halus (Lenis) ----------
   function initLenis() {
@@ -155,7 +136,8 @@
   }
 
   // ---------- loop utama ----------
-  const nav = $('#nav'), prog = $('#progress'), srSec = $('#showreel-sec'), sr = $('#showreel'), wl = $('#srWL'), wr = $('#srWR');
+  const nav = $('#nav'), prog = $('#progress'), srSec = $('#showreel-sec'), sr = $('#showreel'), cap = $('#srCap');
+  let srQ = 0;
   const stage = $('#stage'), b1 = $('#band1'), b2 = $('#band2'), fill = $('#stepsFill'), wrapS = $('#stepsWrap'), contact = $('.contact'), hz = $('.horizon.small'), hero = $('.hero');
   let lastY = scrollY, vel = 0, dir = 1, x1 = 0, x2 = 0;
   function frame(t) {
@@ -176,15 +158,15 @@
     // showreel membesar
     if (srSec && sr && !$('#modal').classList.contains('open')) {
       const r = srSec.getBoundingClientRect(), total = srSec.offsetHeight - vh;
-      const p = clamp(-r.top / total, 0, 1), q = ease(clamp(p / .72, 0, 1));
+      const p = clamp(-r.top / total, 0, 1);
+      srQ += (clamp(p / .75, 0, 1) - srQ) * .09;           // dihaluskan biar nggak patah-patah
+      const q = ease(srQ);
       const w = sr.offsetWidth, h = sr.offsetHeight;
-      const target = vw < 700 ? vw / w : Math.max(vw / w, vh / h);
-      const s = lerp(.8, target, q);
-      sr.style.transform = `scale(${s.toFixed(4)})`;
-      sr.style.borderRadius = `${(lerp(28, 0, q) / s).toFixed(2)}px`;
-      const o = (1 - q * 1.4).toFixed(3);
-      if (wl) { wl.style.transform = `translate(${(-q * vw * .35).toFixed(1)}px,-50%)`; wl.style.opacity = o; }
-      if (wr) { wr.style.transform = `translate(${(q * vw * .35).toFixed(1)}px,-50%)`; wr.style.opacity = o; }
+      const target = Math.min(vw / w, (vh * .94) / h);      // pas layar, video nggak kepotong
+      const s = lerp(.78, target, q);
+      sr.style.transform = `translate3d(0,0,0) scale(${s.toFixed(4)})`;
+      sr.style.borderRadius = `${(lerp(28, 10, q) / s).toFixed(2)}px`;
+      if (cap) cap.style.opacity = (1 - q * 1.6).toFixed(3);
     }
 
     // band besar
