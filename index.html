@@ -706,7 +706,7 @@ function render(data){
   const works=C.works||[];
   grid.innerHTML=works.map((w,i)=>`
     <article class="card rv" data-cursor="Putar" data-cat="${esc(w.cat)}" data-i="${i}" tabindex="0" role="button" aria-label="Putar ${esc(w.title)}">
-      <div class="frame spot">${thumbHTML(w,false,20+(i*37)%60,15+(i*23)%60)}${PLAY}${w.duration?`<span class="badge">${esc(w.duration)}</span>`:''}</div>
+      <div class="frame spot">${thumbHTML(w,false,20+(i*37)%60,15+(i*23)%60,'hd')}${PLAY}${w.duration?`<span class="badge">${esc(w.duration)}</span>`:''}</div>
       <div class="txt"><h3>${esc(w.title)}</h3><span>${esc(CATS[w.cat]||'')}</span></div>
     </article>`).join('');
   document.querySelectorAll('.tab').forEach(t=>{const f=t.dataset.f;t.hidden=f!=='all'&&!works.some(w=>w.cat===f)});
