@@ -183,7 +183,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 .mbox{width:min(1000px,100%);transform:translateY(20px) scale(.98);transition:transform .5s var(--ease)}
 .modal.open .mbox{transform:none}
 .modal.flip .mbox{transform:none;transition:none}
-.modal.closing{background:rgba(3,4,6,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);pointer-events:none;transition:background .4s var(--ease),backdrop-filter .4s var(--ease)}
+.modal.closing{background:rgba(3,4,6,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .4s var(--ease),backdrop-filter .4s var(--ease)}
 .modal.closing .mhead{opacity:0;transition:opacity .15s}
 .modal.closing .mmedia .note,.modal.closing .mmedia .playbtn{opacity:0;transition:opacity .15s}
 .modal{transition:opacity .3s var(--ease),background .5s var(--ease),backdrop-filter .5s var(--ease)}
@@ -785,7 +785,12 @@ function flipFrom(el){
   const a=el.getBoundingClientRect(),b=mm.getBoundingClientRect();
   return `translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`;
 }
+// satu-satunya jalur "selesai tutup": dipanggil animasi, timer cadangan, atau saat modal dibuka lagi
+let pendingFinish=null;
+function forceSettle(){if(pendingFinish){const f=pendingFinish;pendingFinish=null;f()}}
 function open(item,ratio,meta,src){
+  forceSettle(); // kalau masih proses tutup, selesaikan dulu biar status modal bersih
+  modal.classList.remove('closing');
   document.getElementById('mTitle').textContent=item.title||'';
   document.getElementById('mMeta').textContent=meta;
   mm.style.aspectRatio=ratio.replace(':','/');
@@ -817,7 +822,11 @@ function close(){
   clearTimeout(loadT);
   mm.querySelectorAll('.player').forEach(p=>p.remove()); // stop suara
   const s=srcEl;srcEl=null;
+  let done=false,t=null;
   const finish=()=>{
+    if(done)return;done=true;
+    if(t){clearTimeout(t);t=null}
+    if(pendingFinish===finish)pendingFinish=null;
     if(s)s.style.visibility='';openIdx=-1;
     modal.style.transition='none';
     modal.classList.remove('open','flip','closing');pausePreviews(false);
@@ -825,11 +834,13 @@ function close(){
     if(flipAnim){flipAnim.cancel();flipAnim=null}
     modal.style.transition='';
   };
+  pendingFinish=finish;
   mm.getAnimations().forEach(a=>a.finish());
   if(s&&!reduce&&s.isConnected){
     modal.classList.add('closing');
     flipAnim=mm.animate([{transform:'none',borderRadius:'18px'},{transform:flipFrom(s),borderRadius:getComputedStyle(s).borderRadius}],{duration:480,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
     flipAnim.onfinish=finish;
+    t=setTimeout(finish,700); // cadangan: kalau animasi nggak pernah selesai, modal tetap bisa dipakai lagi
   }else finish();
 }
 const mClose=document.getElementById('mClose');
